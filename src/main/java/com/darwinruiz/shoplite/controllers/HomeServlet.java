@@ -19,26 +19,22 @@ public class HomeServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         List<Product> all = repo.findAll();
 
-        // Requisito:
-        //  - Implementar paginación por query (?page, ?size) con defaults razonables.
-        //  - Enviar a la JSP:
-        //      items -> sublista de productos
-        //      page, size, total -> para controles de navegación
+        Integer page = req.getParameter("page") != null ?
+                Integer.parseInt(req.getParameter("page")) :
+                1;
 
-        Integer page = req.getParameter ("page") != null ?
-                Integer.parseInt(req.getParameter("page")) : 1;
-
-        Integer size = req.getParameter("size") != null ?
-                Integer.parseInt(req.getParameter("size")) : 10;
+        Integer  size = req.getParameter("size") != null ?
+                Integer.parseInt(req.getParameter("size")) :
+                10;
 
         Integer total = all.size();
 
-        List<Product> item = all.stream()
+        List<Product> items = all.stream()
                 .skip((page - 1) * size)
                 .limit(size)
                 .toList();
 
-        req.setAttribute("items", item);
+        req.setAttribute("items", items);
         req.setAttribute("page", page);
         req.setAttribute("size", size);
         req.setAttribute("total", total);

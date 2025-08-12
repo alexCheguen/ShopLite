@@ -3,6 +3,7 @@ package com.darwinruiz.shoplite.filters;
 import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 
@@ -13,22 +14,39 @@ public class AuthFilter implements Filter {
     @Override
     public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain)
             throws IOException, ServletException {
+
         HttpServletRequest r = (HttpServletRequest) req;
         HttpServletResponse p = (HttpServletResponse) res;
 
         String uri = r.getRequestURI();
+        String path = uri.substring(r.getContextPath().length());
+        /*Verificar si la URI solicitada corresponde a una página pública (index.jsp, login.jsp, /auth/login, /).*/
         boolean esPublica =
-                uri.endsWith("/index.jsp") ||
-                uri.endsWith("/login.jsp") ||
-                uri.contains("/auth/login") ||
-                uri.endsWith("/");
+                path.equals("/") ||
+                        path.equals("/index.jsp") ||
+                        path.equals("/login.jsp") ||
+                        path.equals("/auth/login");
+        /*Si la página es pública, permitir el acceso.*/
+        if (path.startsWith("/static/") || path.startsWith("/assets/") || path.contains("css") || path.contains("js") || path.contains("images")) {
+            chain.doFilter(req, res);
+            return;
+        }
 
         if (esPublica) {
             chain.doFilter(req, res);
             return;
         }
 
-        // Requisito: si no hay sesión válida (atributo "auth" true), redirigir a login.jsp.
-        chain.doFilter(req, res); // comportamiento temporal: compila y deja pasar
+        /*Si es privada, validar que exista una sesión con el atributo auth en true.*/
+        HttpSession session = r.getSession(false);
+        Object auth = (session != null) ? session.getAttribute("auth") : null;
+        boolean autenticado = (auth instanceof Boolean && (Boolean) auth);
+
+        /*Si no cumple, redirigir a login.jsp.*/
+        if (autenticado) {
+            chain.doFilter(req, res);
+        } else {
+            p.sendRedirect(r.getContextPath() + "/login.jsp");
+        }
     }
 }
