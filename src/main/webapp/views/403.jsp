@@ -12,7 +12,7 @@
 <div class="container text-center">
     <h1 class="display-6 mb-3">403</h1>
     <p class="text-muted">No tienen permisos para ver esta página.</p>
-    <a class="btn btn-primary" href="${pageContext.request.contextPath}/login.jsp">Ir a Login</a>
+    <a class="btn btn-primary" href="${pageContext.request.contextPath}">Regresar</a>
 </div>
 </body>
 </html>

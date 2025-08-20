@@ -1,37 +1,53 @@
 package com.darwinruiz.shoplite.models;
 
-public class Product {
-    private long id;
-    private String name;
-    private double price;
+import java.math.BigDecimal;
 
-    public Product(long id, String name, double price) {
+public class Product {
+    private Integer id;
+    private String name;
+    private BigDecimal price;
+    private Integer stock;
+
+    public Product() {
+    }
+
+    public Product(Integer id, String name, BigDecimal price, Integer stock) {
         this.id = id;
         this.name = name;
         this.price = price;
+        this.stock = stock;
     }
 
-    public long getId() {
+    // getters/setters
+    public Integer getId() {
         return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public String getName() {
         return name;
     }
 
-    public double getPrice() {
-        return price;
-    }
-
-    public void setId(long id) {
-        this.id = id;
-    }
-
     public void setName(String name) {
         this.name = name;
     }
 
-    public void setPrice(double price) {
+    public BigDecimal getPrice() {
+        return price;
+    }
+
+    public void setPrice(BigDecimal price) {
         this.price = price;
+    }
+
+    public Integer getStock() {
+        return stock;
+    }
+
+    public void setStock(Integer stock) {
+        this.stock = stock;
     }
 }

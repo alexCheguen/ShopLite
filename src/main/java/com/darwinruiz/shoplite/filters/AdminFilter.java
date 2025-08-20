@@ -1,35 +1,26 @@
 package com.darwinruiz.shoplite.filters;
 
+
+import com.darwinruiz.shoplite.models.User;
 import jakarta.servlet.*;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.*;
+import jakarta.servlet.annotation.*;
 
 import java.io.IOException;
 
-/**
- * Requisito: permitir /admin solo a usuarios con rol "ADMIN"; los demás ven 403.jsp.
- */
+@WebFilter(filterName = "AdminFilter", urlPatterns = {"/app/users/*"})
 public class AdminFilter implements Filter {
     @Override
-    public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain)
+    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
-        HttpServletRequest r = (HttpServletRequest) req;
-        HttpServletResponse p = (HttpServletResponse) res;
-        /*Validar que exista una sesión activa.*/
-        HttpSession session = r.getSession(false);
+        HttpServletRequest req = (HttpServletRequest) request;
+        HttpSession session = req.getSession(false);
+        User u = (User) (session != null ? session.getAttribute("user") : null);
 
-        Object role = (session != null) ? session.getAttribute("role") : null;
-        /*Revisar que el atributo role tenga el valor "ADMIN".*/
-        boolean admin = "ADMIN".equals(role);
-
-        /*• Si no cumple, hacer forward a 403.jsp.
-        • Si cumple, permitir el acceso.*/
-        if(admin) {
-            chain.doFilter(req, res); }
-        else {
-            RequestDispatcher dispatcher = r.getRequestDispatcher("/403.jsp");
-            dispatcher.forward(req, res);
+        if (u == null || !"ADMIN".equals(u.getRole())) {
+            req.getRequestDispatcher("/views/403.jsp").forward(req, response);
+            return;
         }
+        chain.doFilter(request, response);
     }
 }

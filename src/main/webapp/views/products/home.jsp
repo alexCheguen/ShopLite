@@ -1,0 +1,77 @@
+<%@ page contentType="text/html" pageEncoding="UTF-8" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>ShopLite • Productos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg bg-white border-bottom">
+    <div class="container">
+        <a class="navbar-brand text-primary" href="${pageContext.request.contextPath}/home">ShopLite</a>
+        <div class="ms-auto d-flex gap-2">
+            <c:if test="${sessionScope.user != null && sessionScope.user.role == 'ADMIN'}">
+            <a class="btn btn-sm btn-outline-secondary" href="${pageContext.request.contextPath}/admin">Nuevo producto</a>
+
+                <a class="btn btn-sm btn-outline-secondary" href="${pageContext.request.contextPath}/app/users">Usuarios</a>
+
+            </c:if>
+            <form method="post" action="${pageContext.request.contextPath}/logout">
+                <button class="btn btn-sm btn-outline-danger">Cerrar sesión</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<section class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4>Productos</h4>
+        <a class="btn btn-primary" href="${pageContext.request.contextPath}/app/products/new">Nuevo</a>
+    </div>
+
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Precio</th>
+            <th>Stock</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <c:forEach var="p" items="${products}">
+            <tr>
+                <td>${p.id}</td>
+                <td>${p.name}</td>
+                <td>Q ${p.price}</td>
+                <td>${p.stock}</td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-secondary"
+                       href="${pageContext.request.contextPath}/app/products/edit?id=${p.id}">Editar</a>
+                    <form method="post" action="${pageContext.request.contextPath}/app/products/delete" class="d-inline"
+                          onsubmit="return confirm('¿Eliminar producto?');">
+                        <input type="hidden" name="id" value="${p.id}"/>
+                        <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+        </c:forEach>
+        </tbody>
+    </table>
+
+    <nav>
+        <ul class="pagination">
+            <c:forEach var="i" begin="1" end="${totalPages}">
+                <li class="page-item ${i == page ? 'active' : ''}">
+                    <a class="page-link" href="${pageContext.request.contextPath}/app/products?page=${i}">${i}</a>
+                </li>
+            </c:forEach>
+        </ul>
+    </nav>
+</section>
+</body>
+</html>
