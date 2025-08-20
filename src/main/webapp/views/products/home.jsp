@@ -14,7 +14,7 @@
         <a class="navbar-brand text-primary" href="${pageContext.request.contextPath}/home">ShopLite</a>
         <div class="ms-auto d-flex gap-2">
             <c:if test="${sessionScope.user != null && sessionScope.user.role == 'ADMIN'}">
-            <a class="btn btn-sm btn-outline-secondary" href="${pageContext.request.contextPath}/admin">Nuevo producto</a>
+            <a class="btn btn-sm btn-outline-secondary" href="${pageContext.request.contextPath}/app/products/new">Nuevo producto</a>
 
                 <a class="btn btn-sm btn-outline-secondary" href="${pageContext.request.contextPath}/app/users">Usuarios</a>
 
